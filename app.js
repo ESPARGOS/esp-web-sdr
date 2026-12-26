@@ -1,5 +1,56 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+// Typical channel plans around the 2.4 GHz ISM band (plus Wi-Fi 5 GHz):
+// Wi-Fi 2.4 GHz channels 1–14, Bluetooth LE channels 0–39, Zigbee / Thread
+// (IEEE 802.15.4) channels 11–26, and Wi-Fi 5 GHz channels. A 5 GHz center is
+// 5000 + 5 × channel; BLE data channels step 2 MHz up from 2402 MHz.
+const CHANNEL_PLANS = [
+  {
+    // Channel 14 is the 802.11b-only Japan channel at 2484 MHz, off the 5 MHz grid.
+    group: 'Wi-Fi 2.4 GHz',
+    channels: [
+      ...Array.from({ length: 13 }, (_, i) => ({ ch: i + 1, freq: 2412 + i * 5 })),
+      { ch: 14, freq: 2484, note: '802.11b' },
+    ],
+  },
+  {
+    // Data channels 0–36 hop across 2402–2474 MHz; 37–39 are the fixed
+    // advertising channels.
+    group: 'Bluetooth LE',
+    channels: [
+      ...Array.from({ length: 37 }, (_, i) => ({ ch: i, freq: 2402 + i * 2 })),
+      { ch: 37, freq: 2426, note: 'advertising' },
+      { ch: 38, freq: 2480, note: 'advertising' },
+      { ch: 39, freq: 2402, note: 'advertising' },
+    ],
+  },
+  {
+    group: 'Zigbee / Thread (802.15.4)',
+    channels: Array.from({ length: 16 }, (_, i) => ({ ch: i + 11, freq: 2405 + i * 5 })),
+  },
+  {
+    group: 'Wi-Fi 5 GHz · UNII-1',
+    channels: [36, 40, 44, 48].map((ch) => ({ ch, freq: 5000 + ch * 5 })),
+  },
+  {
+    group: 'Wi-Fi 5 GHz · UNII-2/2e (DFS)',
+    channels: [
+      ...Array.from({ length: 4 }, (_, i) => 52 + i * 4),
+      ...Array.from({ length: 11 }, (_, i) => 100 + i * 4),
+    ].map((ch) => ({ ch, freq: 5000 + ch * 5 })),
+  },
+  {
+    group: 'Wi-Fi 5 GHz · UNII-3',
+    channels: [149, 153, 157, 161, 165].map((ch) => ({ ch, freq: 5000 + ch * 5 })),
+  },
+];
+const CHANNELS = CHANNEL_PLANS.flatMap(({ group, channels }) =>
+  channels.map(({ ch, freq, note }) => ({
+    group,
+    freq,
+    label: `Channel ${ch} · ${freq} MHz${note ? ` · ${note}` : ''}`,
+  })),
+);
 let gainMode = 'HARDWARE';
 function preferredSampleRate(rates = radio.rxRates) {
   return rates.includes(80000000) ? 80000000 : Math.max(...rates);
@@ -419,8 +470,15 @@ function measBar(c) {
     item('Mode', spec ? 'SPEC on-chip' : 'burst IQ'),
   ].join('');
 }
+function syncChannelSelect() {
+  const select = $('channel'),
+    match = CHANNELS.find((c) => c.freq === tuneFrequency),
+    value = match ? String(match.freq) : '';
+  if (select.value !== value) select.value = value;
+}
 function labels(f) {
   tuningWarning();
+  syncChannelSelect();
   const c = f || config();
   drawAxis(c);
   measBar(c);
@@ -701,6 +759,8 @@ function updateGainAndBandwidthControls(usable) {
       !usable ||
       (+b.dataset.freq === 5500 && radio.family !== 'C5') ||
       !radio.validFrequency(+b.dataset.freq);
+  for (const o of $('channel').options)
+    if (o.value) o.disabled = !usable || !radio.validFrequency(Number(o.value));
   const gainDisabled = !usable || !radio.hasGain;
   $('gainAgc').disabled = gainDisabled || !radio.hasHardwareAgc;
   $('gainManual').disabled = gainDisabled;
@@ -1122,6 +1182,28 @@ $('frequency').onchange = () => {
   tuneFrequency = Number($('frequency').value);
   labels();
 };
+{
+  // Build the Wi-Fi / Zigbee channel options, grouped per plan.
+  const select = $('channel');
+  let optgroup = null;
+  for (const ch of CHANNELS) {
+    if (!optgroup || optgroup.label !== ch.group) {
+      optgroup = document.createElement('optgroup');
+      optgroup.label = ch.group;
+      select.appendChild(optgroup);
+    }
+    const option = document.createElement('option');
+    option.value = String(ch.freq);
+    option.textContent = ch.label;
+    optgroup.appendChild(option);
+  }
+  select.onchange = () => {
+    if (!select.value) return;
+    $('frequency').value = select.value;
+    tuneFrequency = Number(select.value);
+    labels();
+  };
+}
 $('frequency').onkeydown = (e) => {
   if (e.key === 'Enter') $('frequency').blur();
 };
