@@ -233,6 +233,27 @@ test('Open bypasses the analog filter and Filter restores the last selected band
   assert.equal(context.analogBandwidth, 17);
 });
 
+test('Channels closes on disconnect and is enabled only when the receiver is usable', () => {
+  const { context, get, radio } = fixture('C61');
+  const dialog = get('channelDialog');
+  dialog.open = true;
+  dialog.close = () => (dialog.open = false);
+  assert.equal(get('channelsBtn').disabled, false);
+  context.connected = false;
+  vm.runInContext('state()', context);
+  assert.equal(get('channelsBtn').disabled, true);
+  assert.equal(dialog.open, false);
+  context.connected = true;
+  for (const flag of ['changingBaud', 'changingGpio']) {
+    radio[flag] = true;
+    vm.runInContext('state()', context);
+    assert.equal(get('channelsBtn').disabled, true);
+    radio[flag] = false;
+    vm.runInContext('state()', context);
+    assert.equal(get('channelsBtn').disabled, false);
+  }
+});
+
 for (const reason of ['disconnected', 'baud change', 'GPIO change', 'unsupported'])
   test(`bandwidth buttons are disabled when ${reason}`, () => {
     const { context, get, radio, config } = fixture('C61');

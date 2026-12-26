@@ -1,5 +1,168 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+// Channel plans for the Channels… dialog, one tab per protocol family.
+// Keep bands that overlap measured reception on at least one chip or the
+// C5's 5 GHz Wi-Fi range. Round tuning targets to the nearest whole MHz.
+const lteBand = ([band, freq, edges]) => ({ name: `Band ${band}`, freq, note: edges });
+const nrBand = ([band, freq, edges]) => ({ name: `n${band}`, freq, note: edges });
+const CHANNEL_TABS = [
+  {
+    label: 'Wi-Fi',
+    groups: [
+      {
+        name: '2.4 GHz',
+        entries: [
+          ...Array.from({ length: 13 }, (_, i) => ({ name: `Channel ${i + 1}`, freq: 2412 + i * 5 })),
+          { name: 'Channel 14', freq: 2484 },
+        ],
+      },
+      {
+        name: '5 GHz U-NII-1',
+        entries: [36, 40, 44, 48].map((ch) => ({ name: `Channel ${ch}`, freq: 5000 + ch * 5 })),
+      },
+      {
+        name: '5 GHz U-NII-2/2e (DFS)',
+        entries: [
+          ...Array.from({ length: 4 }, (_, i) => 52 + i * 4),
+          ...Array.from({ length: 12 }, (_, i) => 100 + i * 4),
+        ].map((ch) => ({ name: `Channel ${ch}`, freq: 5000 + ch * 5 })),
+      },
+      {
+        name: '5 GHz U-NII-3',
+        entries: [149, 153, 157, 161, 165].map((ch) => ({ name: `Channel ${ch}`, freq: 5000 + ch * 5 })),
+      },
+    ],
+  },
+  {
+    label: 'Zigbee / Thread',
+    groups: [
+      {
+        name: 'IEEE 802.15.4 channels 11–26',
+        entries: Array.from({ length: 16 }, (_, i) => ({ name: `Channel ${i + 11}`, freq: 2405 + i * 5 })),
+      },
+    ],
+  },
+  {
+    label: 'Bluetooth',
+    groups: [
+      {
+        name: 'LE advertising channels',
+        entries: [
+          { name: 'Channel 37', freq: 2402 },
+          { name: 'Channel 38', freq: 2426 },
+          { name: 'Channel 39', freq: 2480 },
+        ],
+      },
+      {
+        name: 'Bluetooth Classic',
+        entries: [{ name: 'Band centre', freq: 2441, note: '2402–2480 MHz' }],
+      },
+      {
+        name: 'LE data channels',
+        entries: Array.from({ length: 37 }, (_, i) => ({
+          name: `Channel ${i}`,
+          // Skip the primary advertising channel at 2426 MHz.
+          freq: 2404 + i * 2 + (i >= 11 ? 2 : 0),
+        })),
+      },
+    ],
+  },
+  {
+    label: 'LTE',
+    groups: [
+      {
+        name: 'FDD bands (downlink centre)',
+        entries: [
+          [1, 2140, '2110–2170'],
+          [2, 1960, '1930–1990'],
+          [3, 1843, '1805–1880'],
+          [4, 2133, '2110–2155'],
+          [7, 2655, '2620–2690'],
+          [25, 1963, '1930–1995'],
+          [66, 2155, '2110–2200'],
+        ].map(lteBand),
+      },
+      {
+        name: 'FDD bands (uplink centre)',
+        entries: [
+          [1, 1950, '1920–1980'],
+          [7, 2535, '2500–2570'],
+        ].map(lteBand),
+      },
+      {
+        name: 'TDD bands',
+        entries: [
+          [38, 2595, '2570–2620'],
+          [39, 1900, '1880–1920'],
+          [40, 2350, '2300–2400'],
+          [41, 2593, '2496–2690'],
+          [46, 5538, '5150–5925 (LAA)'],
+        ].map(lteBand),
+      },
+    ],
+  },
+  {
+    label: '5G NR',
+    groups: [
+      {
+        name: 'FR1 bands (downlink centre)',
+        entries: [
+          [1, 2140, '2110–2170'],
+          [2, 1960, '1930–1990'],
+          [3, 1843, '1805–1880'],
+          [7, 2655, '2620–2690'],
+          [25, 1963, '1930–1995'],
+          [40, 2350, '2300–2400'],
+          [41, 2593, '2496–2690'],
+          [46, 5538, '5150–5925'],
+          [66, 2155, '2110–2200'],
+        ].map(nrBand),
+      },
+    ],
+  },
+  {
+    label: 'DECT',
+    groups: [
+      {
+        name: 'European carriers (1880–1900 MHz)',
+        entries: Array.from({ length: 10 }, (_, i) => {
+          const carrier = 1897.344 - i * 1.728;
+          return {
+            name: `Carrier ${i}`,
+            freq: Math.round(carrier),
+            note: `Centre ${carrier.toFixed(3)} MHz`,
+          };
+        }),
+      },
+    ],
+  },
+  {
+    label: 'FPV',
+    groups: [
+      {
+        name: 'Raceband (5.8 GHz)',
+        // R8 at 5917 MHz is beyond the C5's 5 GHz range.
+        entries: [5658, 5695, 5732, 5769, 5806, 5843, 5880].map((freq, i) => ({
+          name: `R${i + 1}`,
+          freq,
+        })),
+      },
+    ],
+  },
+  {
+    label: 'More',
+    groups: [
+      {
+        name: '2.4 GHz and nearby',
+        entries: [
+          { name: 'Microwave oven', freq: 2450 },
+          { name: 'Amateur 13 cm', freq: 2305, note: '2300–2310' },
+          { name: 'Globalstar', freq: 2492, note: '2483.5–2500 satellite downlink' },
+        ],
+      },
+    ],
+  },
+];
 let gainMode = 'HARDWARE';
 function preferredSampleRate(rates = radio.rxRates) {
   return rates.includes(80000000) ? 80000000 : Math.max(...rates);
@@ -703,6 +866,8 @@ function updateRateAndFftOptions() {
       (continuous.length ? ` Choose ${continuous.join('/')} bins for continuous capture.` : '');
 }
 function updateGainAndBandwidthControls(usable) {
+  $('channelsBtn').disabled = !usable;
+  if (!usable && $('channelDialog').open) $('channelDialog').close();
   for (const b of document.querySelectorAll('[data-freq]'))
     b.disabled =
       !usable ||
@@ -1158,6 +1323,100 @@ $('frequency').onchange = () => {
   tuneFrequency = Number($('frequency').value);
   labels();
 };
+{
+  // Channels… dialog: one tab per protocol family, built from CHANNEL_TABS.
+  // Entries carry data-channel-freq (not data-freq) so the preset-button
+  // gating never touches them: the dialog stays a chip-independent reference.
+  const dialog = $('channelDialog'),
+    tablist = $('channelTabs'),
+    body = $('channelBody'),
+    tabButtons = [];
+  CHANNEL_TABS.forEach((tab, i) => {
+    const tabButton = document.createElement('button');
+    tabButton.type = 'button';
+    tabButton.id = `channelTab${i}`;
+    tabButton.setAttribute('role', 'tab');
+    tabButton.setAttribute('aria-controls', `channelPanel${i}`);
+    tabButton.textContent = tab.label;
+    tablist.appendChild(tabButton);
+    tabButtons.push(tabButton);
+    const panel = document.createElement('div');
+    panel.id = `channelPanel${i}`;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tabButton.id);
+    for (const group of tab.groups) {
+      const section = document.createElement('section');
+      section.className = 'channel-group';
+      const heading = document.createElement('h3');
+      heading.textContent = group.name;
+      const entries = document.createElement('div');
+      entries.className = 'channel-entries';
+      for (const entry of group.entries) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'channel-entry';
+        button.dataset.channelFreq = String(entry.freq);
+        const frequency = document.createElement('span');
+        frequency.textContent = `${entry.freq} MHz`;
+        button.append(entry.name, frequency);
+        if (entry.note) {
+          const note = document.createElement('small');
+          note.textContent = entry.note;
+          button.appendChild(note);
+        }
+        entries.appendChild(button);
+      }
+      section.append(heading, entries);
+      panel.appendChild(section);
+    }
+    body.appendChild(panel);
+  });
+  const selectChannelTab = (index) => {
+    tabButtons.forEach((button, i) => {
+      button.setAttribute('aria-selected', String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+      body.children[i].hidden = i !== index;
+    });
+    body.scrollTop = 0;
+    tabButtons[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  selectChannelTab(0);
+  tablist.addEventListener('click', (e) => {
+    const index = tabButtons.indexOf(e.target.closest('button'));
+    if (index >= 0) selectChannelTab(index);
+  });
+  tablist.addEventListener('keydown', (e) => {
+    const index = tabButtons.indexOf(document.activeElement);
+    if (index < 0) return;
+    const next =
+      e.key === 'ArrowRight'
+        ? (index + 1) % tabButtons.length
+        : e.key === 'ArrowLeft'
+          ? (index - 1 + tabButtons.length) % tabButtons.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? tabButtons.length - 1
+              : null;
+    if (next === null) return;
+    e.preventDefault();
+    selectChannelTab(next);
+    tabButtons[next].focus();
+  });
+  body.addEventListener('click', (e) => {
+    const button = e.target.closest('.channel-entry');
+    if (!button) return;
+    $('frequency').value = button.dataset.channelFreq;
+    tuneFrequency = Number(button.dataset.channelFreq);
+    labels();
+    dialog.close();
+  });
+  $('channelsBtn').onclick = () => dialog.showModal();
+  $('channelDialogClose').onclick = () => dialog.close();
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close(); // click on the backdrop
+  });
+}
 $('frequency').onkeydown = (e) => {
   if (e.key === 'Enter') $('frequency').blur();
 };
