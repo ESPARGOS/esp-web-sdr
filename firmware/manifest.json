@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "version": "b1e65189a900542ff18358095e01506b3e513afc",
+  "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
   "variants": {
     "esp32": {
       "revision": "esp32",
       "label": "ESP32 (2 MB or larger, UART)",
       "target": "esp32",
       "chip": "ESP32",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -26,8 +26,8 @@
           "name": "0-bootloader.bin",
           "offset": 4096,
           "size": 25792,
-          "sha256": "a62fd30bd06bae38137b6aeccb13d38a9b56c62037080b4db82bdd09630f4214",
-          "md5": "cdf7527646a428d451bd6385b641b029"
+          "sha256": "482f190af44aad5bb21a8a91915b2fd0716b56f4cd1fa9e6f2408675e6c23502",
+          "md5": "3c44abe8b5bb85b8ec3b045bdd46c560"
         },
         {
           "name": "1-partition-table.bin",
@@ -39,21 +39,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 671728,
-          "sha256": "669e6585f5bff46a9a65c8c23f205bb0a4cda8e5ca20cbc0e7bc6cc30f73c96e",
-          "md5": "4262bb1d74907f7eb12275844beaeae2"
+          "size": 672816,
+          "sha256": "83b212bb5bb61f009f99a62ac2e04b57a32ab15de96d4793f1e48639804be4ea",
+          "md5": "dc91be1534b1d3f1e5a80e8a4b4fa99a"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T12:58:50Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:16:53Z"
     },
     "esp32c2": {
       "revision": "esp32c2",
       "label": "ESP32-C2 (26 MHz crystal, 2 MB or larger, UART)",
       "target": "esp32c2",
       "chip": "ESP32-C2",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -72,8 +72,8 @@
           "name": "0-bootloader.bin",
           "offset": 0,
           "size": 19888,
-          "sha256": "90d542f9ad81e52250ad2c8c66e6f57c91ad51ce98cb57aace0de35961cd4123",
-          "md5": "abf4236b4cf4b334f6be20a62d3f3b01"
+          "sha256": "817e6cc952b7b38b575b6cf7b49708ea693889114e41856c3171a75fc75f1db5",
+          "md5": "cbad31656180c52cfc97850887b4486c"
         },
         {
           "name": "1-partition-table.bin",
@@ -85,22 +85,22 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 608432,
-          "sha256": "8f9af67f0317da3a8f2f8292fbd332be162e4e8c2beac58fb6a311097273fee3",
-          "md5": "2a54a7941d0a040250d17fa88852971e"
+          "size": 609792,
+          "sha256": "4ea8c02826870d6882d4e5c8d3bbddb1faba32c163248f3cf7212ac398707f8e",
+          "md5": "02b64938aa249178188c1605b6f4d25c"
         }
       ],
       "xtal_mhz": 26,
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T12:59:02Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:17:39Z"
     },
     "esp32c3": {
       "revision": "esp32c3",
       "label": "ESP32-C3 (2 MB or larger)",
       "target": "esp32c3",
       "chip": "ESP32-C3",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -119,8 +119,8 @@
           "name": "0-bootloader.bin",
           "offset": 0,
           "size": 21344,
-          "sha256": "50ae8d70a8350377f47034b7bc65e2dcfb317ebb3be3adc6c6b77a4e71b4db9b",
-          "md5": "2a0813b09101b70f304c9342084c3ffa"
+          "sha256": "f8d6d7b994e8f49bc32fb3f669eba2d7e690de62b60aa796267cb9f65a04d997",
+          "md5": "1ca57c20e019157b010b54b37e4840e8"
         },
         {
           "name": "1-partition-table.bin",
@@ -132,21 +132,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 704080,
-          "sha256": "347e9dc390a4bd8abb2f9daeb285af15deacc0377007f5a1d2824e4e3aec6675",
-          "md5": "99b1ff3e4de093ebafa5a175e3ca4918"
+          "size": 706112,
+          "sha256": "83067b646e3b17faa2053051c71acbf977806abc86616099d2f18942f187a1bc",
+          "md5": "8f50654acb104f6feebe44d72df53aa3"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T12:59:13Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:17:55Z"
     },
     "esp32c5": {
       "revision": "esp32c5",
       "label": "ESP32-C5 (2 MB or larger)",
       "target": "esp32c5",
       "chip": "ESP32-C5",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -165,8 +165,8 @@
           "name": "0-bootloader.bin",
           "offset": 8192,
           "size": 22336,
-          "sha256": "37ad155da6d99ea3217170470263d3ba7fa2bf1499b5e30ccacef8d300d041d3",
-          "md5": "f27f9960e662c2974d0a851dcf4168ad"
+          "sha256": "8e9177ee5df4cb5d52870fd910da7e165a4446c38b537396502b40fdf635e3cd",
+          "md5": "6631466bc87855d38723a8018a0bdb37"
         },
         {
           "name": "1-partition-table.bin",
@@ -178,21 +178,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 803536,
-          "sha256": "845bfa5e2c7a52cbde16aba68998726fdba649d563a9b13be6b3836bff4d6b3a",
-          "md5": "c2d675891ed1c5bb3f73e581851e94ac"
+          "size": 804864,
+          "sha256": "9c063463f72341d24e2179ab1fbe5c96404280911b39441ee11775d57c0e30a7",
+          "md5": "40b887e15e7f0e2824f482f5fdfe3f7b"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T12:59:25Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:17:42Z"
     },
     "esp32c6": {
       "revision": "esp32c6",
       "label": "ESP32-C6 (2 MB or larger)",
       "target": "esp32c6",
       "chip": "ESP32-C6",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -211,8 +211,8 @@
           "name": "0-bootloader.bin",
           "offset": 0,
           "size": 22240,
-          "sha256": "9d944d6cdd8769bd7dc26497da2e2b2165b050a60a612a4cebf702749d6cf257",
-          "md5": "13c05b7b2c0afbeb9b1c6c23b6ed142b"
+          "sha256": "34eece092bfcf8a7c2265dc2b35d1a5853aaba5a7723903e97699cce06cf7778",
+          "md5": "ce01706562d6fddc8f701133ec7ce68f"
         },
         {
           "name": "1-partition-table.bin",
@@ -224,21 +224,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 797440,
-          "sha256": "e2e3fa14d6e3a1594bdd6f1de4ad7148c2d1fe365a6db61bb6ff886abac67c7c",
-          "md5": "ac90c51dfea6db692886cf663bf2da3a"
+          "size": 798608,
+          "sha256": "91ebb39a661401b5a3c5c5a07bdec1a47c941c3a09bd47df190cc4db1d1c1a40",
+          "md5": "0de1715c400a1a1905d625d6baa4c7a6"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T12:59:36Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:16:59Z"
     },
     "esp32c61": {
       "revision": "esp32c61",
       "label": "ESP32-C61 (2 MB or larger)",
       "target": "esp32c61",
       "chip": "ESP32-C61",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -257,8 +257,8 @@
           "name": "0-bootloader.bin",
           "offset": 0,
           "size": 22336,
-          "sha256": "a5a67fbcdbb2e232b64ec55e3096260b0b7ab3b95af9828a85e6b4d1d6dc4bce",
-          "md5": "f5d74de0fdb7f2abe7841c4437e75db8"
+          "sha256": "0924950de8e3a180f9600b8b86ca42e7246580d0e9b53011fa791b23de6934c1",
+          "md5": "56874b7d2b6366ddeeaf98ebfe14ce87"
         },
         {
           "name": "1-partition-table.bin",
@@ -270,21 +270,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 756496,
-          "sha256": "87562f474183b25bc8a42f5fb2a403bee9e05a0b1ffc24be0c9301a59f0aca28",
-          "md5": "b2692460de0f576fdac93edc2884e11c"
+          "size": 757680,
+          "sha256": "25987ea27bb87c7414b7dd8f9e5f2ec073cf9925da0077bb7cc2fd45d4c523b0",
+          "md5": "c0130481be2c2a90c636ab61658f7876"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T12:59:48Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:17:06Z"
     },
     "esp32h2": {
       "revision": "esp32h2",
       "label": "ESP32-H2 (2 MB or larger)",
       "target": "esp32h2",
       "chip": "ESP32-H2",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -303,8 +303,8 @@
           "name": "0-bootloader.bin",
           "offset": 0,
           "size": 21920,
-          "sha256": "ad31755068b06ebdb8e7fc3c8a1e3d311d93038b91c4b77e8c5433f1bea4cc26",
-          "md5": "3385c19f01417e5a121978a9d9bc2ec4"
+          "sha256": "67d9aca6d2b7110a7809eeb64537ade01c65dc29a6cccbb50bf7513c81095b4a",
+          "md5": "98d329763c4a9af68b89689b192d43a6"
         },
         {
           "name": "1-partition-table.bin",
@@ -316,21 +316,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 233472,
-          "sha256": "5819e96ff712c2555b32c3d87efa84afdde6f8d19d93df3301548df52cfef134",
-          "md5": "3ad03d2ae728e90cd36d93f368ef8fa2"
+          "size": 235088,
+          "sha256": "6e44e55472ae39041cdfd4ee68a2feb7b1a522b666d1aa671e23ae50bca617b2",
+          "md5": "1a0b35d0b71bbd0bdbed3672861faea2"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T12:59:59Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:16:50Z"
     },
     "esp32s2": {
       "revision": "esp32s2",
       "label": "ESP32-S2 (4 MB or larger)",
       "target": "esp32s2",
       "chip": "ESP32-S2",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "4MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -349,8 +349,8 @@
           "name": "0-bootloader.bin",
           "offset": 4096,
           "size": 22320,
-          "sha256": "d502a5e10659b16c2bda830fdb56d9cf80548597c9f38385b8f7729f20074450",
-          "md5": "8a4859343e01433c0004a4ecd5282203"
+          "sha256": "b746c7336750e4a8b0901dec00ac717b08dee19082d074504506dd272d947486",
+          "md5": "87c2e3d4c14d7d2d22f8f6a20f2fb29b"
         },
         {
           "name": "1-partition-table.bin",
@@ -362,21 +362,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 644416,
-          "sha256": "cf3850d4dc155437055b497c9aaef29c852952f83c9a913c5491d1031a5daaac",
-          "md5": "b78e3ced005a45653b202eb944448cc0"
+          "size": 645536,
+          "sha256": "909958032702a3903e02ca0ec1bdaac576b4ef9cabae190a090131366ba3ad53",
+          "md5": "7da658dabc54a578092532ede3bdc996"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T13:00:10Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:17:25Z"
     },
     "esp32s3": {
       "revision": "esp32s3",
       "label": "ESP32-S3 (2 MB or larger)",
       "target": "esp32s3",
       "chip": "ESP32-S3",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -395,8 +395,8 @@
           "name": "0-bootloader.bin",
           "offset": 0,
           "size": 20896,
-          "sha256": "d23198561b40e6589aa89bb096f1fc5b532b7b48412c6e9925595f5344f7d58e",
-          "md5": "637aa04b503bfc767673e3e1f3dccb1c"
+          "sha256": "bb151846a43966ac2e07756d906849cec53e9836353d0e262caea69b546528c8",
+          "md5": "8aa49c87ed28a60abf3ac0651871ca65"
         },
         {
           "name": "1-partition-table.bin",
@@ -408,21 +408,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 674656,
-          "sha256": "06a8736c8bf2c0390789397dc0b4f43b39134d54d93e10e6c4c5b3981d318e73",
-          "md5": "56c37695fb69f6b85f864a7d7a368490"
+          "size": 676144,
+          "sha256": "fa2360eddbd54f108bfb84a23b0fb4923ed9dc08af389bacdbe84fbdde10375a",
+          "md5": "76017d77d4f34824dd1a939e60a6be77"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T13:00:22Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:17:10Z"
     },
     "esp32s31": {
       "revision": "esp32s31",
       "label": "ESP32-S31 (2 MB or larger)",
       "target": "esp32s31",
       "chip": "ESP32-S31",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "2MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -441,8 +441,8 @@
           "name": "0-bootloader.bin",
           "offset": 8192,
           "size": 21232,
-          "sha256": "284dd30e28313997fd811f43c67a748521ab4f2f271719bf0cc74c9eace8201a",
-          "md5": "277948f62a42052e8201d0029121b1af"
+          "sha256": "f1602e28e6a49ef9230cda4ace95807621bf393ef17c673ff48efd36e5bfb53e",
+          "md5": "6603b63423bd3466bd9cbd22223cc47e"
         },
         {
           "name": "1-partition-table.bin",
@@ -454,21 +454,21 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 800160,
-          "sha256": "532aa4e47e50c3263dc5ba47b9d7479a4cc951630b6aeb4791a874fa1e3dccc2",
-          "md5": "9d93f5f4c924fa866361afb455b9a8da"
+          "size": 801296,
+          "sha256": "c152d02b9d603afa17c7a53141e61b8d9768ea0c82ad5657a2d40d057e7f46ed",
+          "md5": "32241c7975bb2ce3eff4b39f9936f204"
         }
       ],
-      "build_date": "2026-10-17",
-      "git_revision": "b1e65189a900542ff18358095e01506b3e513afc",
-      "build_timestamp": "2026-10-17T13:00:36Z"
+      "build_date": "2026-12-27",
+      "git_revision": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
+      "build_timestamp": "2026-12-27T09:17:54Z"
     },
     "esp32s31-stream": {
       "revision": "esp32s31-stream",
       "label": "ESP32-S31 Function-CoreBoard \u00b7 Ethernet / USB for SoapyESPSDR",
       "target": "esp32s31",
       "chip": "ESP32-S31",
-      "version": "b1e65189a900542ff18358095e01506b3e513afc",
+      "version": "b0c24f936f5d4b5f041b83f29d7e4f7ab7771811",
       "flash_size": "16MB",
       "flash_size_policy": "minimum",
       "flash_settings": {
@@ -487,8 +487,8 @@
           "name": "0-bootloader.bin",
           "offset": 8192,
           "size": 21088,
-          "sha256": "46e9ff1ba9f96756017d534f3a56e26a3a091decd0101b117a50ac7bfab960df",
-          "md5": "6f11947b55aeee688fb38b34b949c361"
+          "sha256": "00a2b6d11450bb14724a581b9b0cf22886ef110dc9ec7088d1fb1444c51e3c51",
+          "md5": "07b9fb0d935af3946b42a8097def8844"
         },
         {
           "name": "1-partition-table.bin",
@@ -500,13 +500,13 @@
         {
           "name": "2-esp_sdr.bin",
           "offset": 65536,
-          "size": 1084176,
-          "sha256": "7a73af0b847531cf1fe0084f26f9d9c239d806d0cada1a382b0b0cc594662c2c",
-          "md5": "9c543fcbb87416e9deae9e07a1ab5f85"
+          "size": 1088864,
+          "sha256": "9c4cedec317ec6400d532c5731787e2801eee418ee8a91ac9037f7847234d871",
+          "md5": "07b005c7987d40ef3dcdfa2776a0649e"
         }
       ],
       "application": "soapysdr",
-      "build_date": "2026-10-17"
+      "build_date": "2026-12-27"
     }
   }
 }
