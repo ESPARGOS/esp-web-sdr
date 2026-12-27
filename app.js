@@ -352,6 +352,7 @@ function config() {
     bandwidth: analogBandwidth,
     gainMode: gainMode,
     gain: Number($('gain').value),
+    phase: phaseMode === 'FIXED' ? `FIXED ${phaseOffset}` : phaseMode,
     trigger: { mode: 'free' },
   };
 }
@@ -417,7 +418,12 @@ function measBar(c) {
     item('Det', det),
     item('Acq', acq),
     item('Mode', spec ? 'SPEC on-chip' : 'burst IQ'),
+    ...(!spec && latest?.phase ? [item('Phase', phaseText(latest.phase))] : []),
   ].join('');
+}
+// "off", "fixed 250 µs" or "random"
+function phaseText(setting) {
+  return setting.toLowerCase().replace(/\d+$/, '$& µs');
 }
 function labels(f) {
   tuningWarning();
@@ -636,6 +642,7 @@ function state() {
   updateCaptureModeControls(usable);
   updateRateAndFftOptions();
   updateGainAndBandwidthControls(usable);
+  updatePhaseControls(usable);
 }
 function updateConnectionControls() {
   $('baudStatus').hidden = !connected || radio.transport !== 'UART';
@@ -713,6 +720,23 @@ function updateGainAndBandwidthControls(usable) {
   $('bandwidthOpen').setAttribute('aria-pressed', String(analogBandwidth === 0));
   $('bandwidthFilter').setAttribute('aria-pressed', String(analogBandwidth !== 0));
   $('bandwidth').disabled = bandwidthDisabled || analogBandwidth === 0;
+}
+// When a burst starts relative to the board's 1 ms clock (firmware with CAPPHASE).
+let phaseMode = 'OFF',
+  phaseOffset = 0; // µs, for FIXED
+const PHASE_BUTTONS = { OFF: 'phaseOff', FIXED: 'phaseFixed', RANDOM: 'phaseRandom' };
+function updatePhaseControls(usable) {
+  $('phaseControl').hidden = !connected || !radio.hasCapturePhase;
+  for (const [mode, id] of Object.entries(PHASE_BUTTONS)) {
+    $(id).disabled = !usable;
+    $(id).setAttribute('aria-pressed', String(phaseMode === mode));
+  }
+  $('phaseOffset').disabled = !usable || phaseMode !== 'FIXED';
+  $('phaseNote').textContent = {
+    OFF: 'Bursts start when the board reads the command, always at the same point of its 1 ms clock. A signal that repeats every few whole milliseconds can be missed every time.',
+    FIXED: `Every burst starts ${phaseOffset} µs after a 1 ms step of the board's clock.`,
+    RANDOM: "Every burst starts at a new random point of the board's 1 ms clock.",
+  }[phaseMode];
 }
 let dismissedTuningFrequency = null;
 function tuningWarning() {
@@ -900,6 +924,18 @@ $('gainManual').onclick = () => {
 $('gain').oninput = () => {
   $('gainValue').textContent = `${$('gain').value} / ${radio.gainMax}`;
   clear();
+};
+for (const [mode, id] of Object.entries(PHASE_BUTTONS))
+  $(id).onclick = () => {
+    if ($(id).disabled) return;
+    phaseMode = mode;
+    $('phaseOffset').value = phaseOffset;
+    state();
+  };
+$('phaseOffset').onchange = () => {
+  if ($('phaseOffset').disabled || !$('phaseOffset').reportValidity()) return;
+  phaseOffset = Number($('phaseOffset').value);
+  state();
 };
 radio.onCaptureError = serialWarning;
 $('lowerBaud').onclick = async () => {

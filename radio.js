@@ -87,6 +87,10 @@ const RATE_CODES = [
   80000000, 40000000, 20000000, 10000000, 8000000, 4000000, 16000000, 32000000, 10666667, 6400000,
 ];
 
+// CAPPHASE settings: start a burst as soon as the command is read, or at a
+// chosen (µs) or random offset on the 1 ms grid of the board's clock.
+const CAPTURE_PHASE = /^(?:OFF|RANDOM|FIXED (?:0|[1-9]\d{0,2}))$/;
+
 // Decode a CAP16 (8-bit) or CAP20 (packed 10-bit) payload into interleaved
 // float I/Q scaled to +-1. Q is negated so that positive frequencies are above
 // the LO, matching the receiver's mixing convention.
@@ -248,6 +252,7 @@ class BurstSerialRadio {
     this.changingBaud = false;
     this.hasGpio = false;
     this.gpioPins = [];
+    this.hasCapturePhase = false;
     this.firmwareVersion = null;
     this.gainMin = 0;
     this.gainMax = 0;
@@ -273,6 +278,7 @@ class BurstSerialRadio {
     this.analogFilter = null;
     this.bandwidth = null;
     this.gainSetting = null;
+    this.capturePhase = null; // as acknowledged by the board
   }
   run(f) {
     const p = this.tail.then(f);
@@ -400,6 +406,11 @@ class BurstSerialRadio {
   async resetUsbJtag() {
     await this.port.setSignals({ dataTerminalReady: false }).catch(() => {});
     await new Promise((resolve) => setTimeout(resolve, 1500));
+    // The restarted firmware is back at its defaults: send every setting again.
+    this.frequency = null;
+    this.bandwidth = null;
+    this.gainSetting = null;
+    this.capturePhase = null;
   }
   async startUartFirmware() {
     // USB/UART bridges wire DTR to GPIO0 and RTS to EN. A previous flasher or
@@ -456,6 +467,7 @@ class BurstSerialRadio {
     this.analogFilter = null;
     this.bandwidth = null;
     this.gainSetting = null;
+    this.capturePhase = null;
     this.last = null;
   }
   async connectPort(port, baudRate, reset = true) {
@@ -592,6 +604,7 @@ class BurstSerialRadio {
     await this.negotiateLimits(has('RXLIMITS'));
     await this.negotiateVersion(caps);
     await this.negotiateGpio(caps);
+    await this.negotiateCapturePhase(has('CAPPHASE'));
     await this.negotiateSpectrum(caps);
     this.deviceName = this.family === 'ESP32' ? 'ESP32' : 'ESP32-' + this.family;
     return { identity: this.identity, port: this.deviceName, family: this.family, filter: this.hasFilter };
@@ -680,6 +693,24 @@ class BurstSerialRadio {
       this.gpioPins = [];
       throw Error('Invalid GPIO pin list');
     }
+  }
+  // A board that was not reset by opening the port keeps its last setting.
+  async negotiateCapturePhase(supported) {
+    this.hasCapturePhase = supported;
+    this.capturePhase = null;
+    if (!supported) return;
+    await this.command('CAPPHASE?');
+    const setting = (await this.line('CAPPHASE ')).slice(9);
+    if (!CAPTURE_PHASE.test(setting)) throw Error('Invalid capture phase response');
+    this.capturePhase = setting;
+  }
+  async setCapturePhase(setting) {
+    if (!CAPTURE_PHASE.test(setting)) throw Error('Choose a capture start offset from 0 to 999 µs.');
+    if (setting === this.capturePhase) return;
+    this.capturePhase = null;
+    await this.command('CAPPHASE ' + setting);
+    await this.line('OK');
+    this.capturePhase = setting;
   }
   async setGpio(pin, state) {
     return this.run(async () => {
@@ -820,6 +851,12 @@ class BurstSerialRadio {
         await this.line('OK');
       } catch (e) {}
     }
+    // Other programs that open the port next expect the default.
+    if (this.writer && this.reader && !this.failed && this.hasCapturePhase && this.capturePhase !== 'OFF') {
+      try {
+        await this.setCapturePhase('OFF');
+      } catch (e) {}
+    }
     if (this.hasSerialLease && this.writer && this.reader && !this.failed) {
       try {
         await this.command('RELEASE');
@@ -831,6 +868,7 @@ class BurstSerialRadio {
     this.firmwareVersion = null;
     this.hasGpio = false;
     this.gpioPins = [];
+    this.hasCapturePhase = false;
     this.hasSerialLease = false;
     this.hasExtendedTune = false;
     this.tuneRange = null;
@@ -999,6 +1037,7 @@ class BurstSerialRadio {
       const start = performance.now();
       await this.tune(c.frequency, c.bandwidth ?? 0);
       const gain = await this.setGain(c.gainMode, c.gain);
+      if (this.hasCapturePhase && c.phase) await this.setCapturePhase(c.phase);
       const { bytes, n, captureUs, retries } = await this.capturePacket(c, divider);
       const iq = decodeIQ(bytes, n, c.bits);
       const ps = spectrum(iq, c.fft);
@@ -1015,6 +1054,7 @@ class BurstSerialRadio {
       return {
         ...c,
         gain_actual: gain,
+        phase: this.capturePhase,
         sequence: ++this.sequence,
         spectrum: ps,
         peak_hz: c.frequency * 1e6 + ((peak - c.fft / 2) * c.rate) / c.fft,

@@ -774,6 +774,8 @@ input.offband {
 }
 .gain-modes button:last-child {
   border-radius: 0 7px 7px 0;
+}
+.gain-modes button + button {
   margin-left: -1px;
 }
 .gain-modes button[aria-pressed='true'] {
@@ -836,9 +838,6 @@ input.offband {
   padding: 3px 6px;
   font-size: 13px;
   line-height: 1.5;
-}
-.gpio-modes button + button {
-  margin-left: -1px;
 }
 
 #firmwareWarning {

@@ -179,6 +179,21 @@
                 <option value="10">10 + 10 bits</option>
               </select></label
             >
+            <div id="phaseControl" hidden>
+              <div class="gain-control">
+                <span id="phaseModeLabel">Burst start phase</span>
+                <div class="gain-modes" role="group" aria-labelledby="phaseModeLabel">
+                  <button id="phaseOff" type="button" aria-pressed="true" disabled>Off</button
+                  ><button id="phaseFixed" type="button" aria-pressed="false" disabled>Fixed</button
+                  ><button id="phaseRandom" type="button" aria-pressed="false" disabled>Random</button>
+                </div>
+              </div>
+              <label
+                >Fixed offset <span>µs</span
+                ><input id="phaseOffset" type="number" min="0" max="999" step="1" value="0" required disabled
+              /></label>
+              <p id="phaseNote" class="note"></p>
+            </div>
           </div>
         </div>
         <div class="divider"></div>
