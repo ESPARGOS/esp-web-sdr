@@ -1,56 +1,158 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-// Typical channel plans around the 2.4 GHz ISM band (plus Wi-Fi 5 GHz):
-// Wi-Fi 2.4 GHz channels 1–14, Bluetooth LE channels 0–39, Zigbee / Thread
-// (IEEE 802.15.4) channels 11–26, and Wi-Fi 5 GHz channels. A 5 GHz center is
-// 5000 + 5 × channel; BLE data channels step 2 MHz up from 2402 MHz.
-const CHANNEL_PLANS = [
+// Channel plans for the Channels… dialog, one tab per protocol family.
+// Frequencies are MHz. Cellular entries preset the downlink band centre and
+// note the band edges. The list is a protocol reference and is deliberately
+// not filtered by the tuning range of the connected chip.
+const lteBand = ([band, freq, edges]) => ({ name: `Band ${band}`, freq, note: edges });
+const nrBand = ([band, freq, edges]) => ({ name: `n${band}`, freq, note: edges });
+const CHANNEL_TABS = [
   {
-    // Channel 14 is the 802.11b-only Japan channel at 2484 MHz, off the 5 MHz grid.
-    group: 'Wi-Fi 2.4 GHz',
-    channels: [
-      ...Array.from({ length: 13 }, (_, i) => ({ ch: i + 1, freq: 2412 + i * 5 })),
-      { ch: 14, freq: 2484, note: '802.11b' },
+    label: 'Wi-Fi',
+    groups: [
+      {
+        name: '2.4 GHz',
+        entries: [
+          ...Array.from({ length: 13 }, (_, i) => ({ name: `Channel ${i + 1}`, freq: 2412 + i * 5 })),
+          { name: 'Channel 14', freq: 2484, note: '802.11b, Japan' },
+        ],
+      },
+      {
+        name: '5 GHz · UNII-1',
+        entries: [36, 40, 44, 48].map((ch) => ({ name: `Channel ${ch}`, freq: 5000 + ch * 5 })),
+      },
+      {
+        name: '5 GHz · UNII-2/2e (DFS)',
+        entries: [
+          ...Array.from({ length: 4 }, (_, i) => 52 + i * 4),
+          ...Array.from({ length: 11 }, (_, i) => 100 + i * 4),
+        ].map((ch) => ({ name: `Channel ${ch}`, freq: 5000 + ch * 5 })),
+      },
+      {
+        name: '5 GHz · UNII-3',
+        entries: [149, 153, 157, 161, 165].map((ch) => ({ name: `Channel ${ch}`, freq: 5000 + ch * 5 })),
+      },
     ],
   },
   {
-    // Data channels 0–36 hop across 2402–2474 MHz; 37–39 are the fixed
-    // advertising channels.
-    group: 'Bluetooth LE',
-    channels: [
-      ...Array.from({ length: 37 }, (_, i) => ({ ch: i, freq: 2402 + i * 2 })),
-      { ch: 37, freq: 2426, note: 'advertising' },
-      { ch: 38, freq: 2480, note: 'advertising' },
-      { ch: 39, freq: 2402, note: 'advertising' },
+    label: 'Zigbee / Thread',
+    groups: [
+      {
+        name: 'IEEE 802.15.4 · channels 11–26',
+        entries: Array.from({ length: 16 }, (_, i) => ({ name: `Channel ${i + 11}`, freq: 2405 + i * 5 })),
+      },
     ],
   },
   {
-    group: 'Zigbee / Thread (802.15.4)',
-    channels: Array.from({ length: 16 }, (_, i) => ({ ch: i + 11, freq: 2405 + i * 5 })),
+    label: 'Bluetooth LE',
+    groups: [
+      {
+        name: 'Data channels · adaptive hopping',
+        entries: Array.from({ length: 37 }, (_, i) => ({ name: `Channel ${i}`, freq: 2402 + i * 2 })),
+      },
+      {
+        name: 'Advertising channels',
+        entries: [
+          { name: 'Channel 37', freq: 2426 },
+          { name: 'Channel 38', freq: 2480 },
+          { name: 'Channel 39', freq: 2402 },
+        ],
+      },
+    ],
   },
   {
-    group: 'Wi-Fi 5 GHz · UNII-1',
-    channels: [36, 40, 44, 48].map((ch) => ({ ch, freq: 5000 + ch * 5 })),
+    label: 'LTE',
+    groups: [
+      {
+        name: 'FDD bands · downlink centre',
+        entries: [
+          [1, 2140, '2110–2170'],
+          [2, 1960, '1930–1990'],
+          [3, 1843, '1805–1880'],
+          [4, 2133, '2110–2155'],
+          [5, 882, '869–894'],
+          [7, 2655, '2620–2690'],
+          [8, 943, '925–960'],
+          [12, 708, '699–716'],
+          [13, 782, '777–787'],
+          [14, 793, '788–798'],
+          [17, 710, '704–716'],
+          [20, 806, '791–821'],
+          [25, 1963, '1930–1995'],
+          [26, 877, '859–894'],
+          [28, 781, '758–803'],
+          [66, 2155, '2110–2200'],
+          [71, 658, '617–698'],
+        ].map(lteBand),
+      },
+      {
+        name: 'TDD bands',
+        entries: [
+          [38, 2595, '2570–2620'],
+          [39, 1900, '1880–1920'],
+          [40, 2350, '2300–2400'],
+          [41, 2593, '2496–2690'],
+          [42, 3500, '3400–3600'],
+          [43, 3700, '3600–3800'],
+          [44, 753, '703–803'],
+          [46, 5538, '5150–5925 · LAA'],
+          [48, 3625, '3550–3700 · CBRS'],
+        ].map(lteBand),
+      },
+    ],
   },
   {
-    group: 'Wi-Fi 5 GHz · UNII-2/2e (DFS)',
-    channels: [
-      ...Array.from({ length: 4 }, (_, i) => 52 + i * 4),
-      ...Array.from({ length: 11 }, (_, i) => 100 + i * 4),
-    ].map((ch) => ({ ch, freq: 5000 + ch * 5 })),
+    label: '5G NR',
+    groups: [
+      {
+        name: 'FR1 · sub-6 GHz',
+        entries: [
+          [1, 2140, '2110–2170'],
+          [2, 1960, '1930–1990'],
+          [3, 1843, '1805–1880'],
+          [5, 882, '869–894'],
+          [7, 2655, '2620–2690'],
+          [8, 943, '925–960'],
+          [12, 708, '699–716'],
+          [20, 806, '791–821'],
+          [25, 1963, '1930–1995'],
+          [26, 877, '859–894'],
+          [28, 781, '758–803'],
+          [40, 2350, '2300–2400'],
+          [41, 2593, '2496–2690'],
+          [46, 5538, '5150–5925 · LAA'],
+          [48, 3625, '3550–3700 · CBRS'],
+          [66, 2155, '2110–2200'],
+          [77, 3750, '3300–4200'],
+          [78, 3550, '3300–3800'],
+          [79, 4700, '4400–5000'],
+        ].map(nrBand),
+      },
+      {
+        name: 'FR2 · mmWave',
+        entries: [
+          [257, 28000, '26500–29500'],
+          [258, 25875, '24250–27500'],
+          [260, 38500, '37000–40000'],
+          [261, 27925, '27500–28350'],
+        ].map(nrBand),
+      },
+    ],
   },
   {
-    group: 'Wi-Fi 5 GHz · UNII-3',
-    channels: [149, 153, 157, 161, 165].map((ch) => ({ ch, freq: 5000 + ch * 5 })),
+    label: 'More',
+    groups: [
+      {
+        name: 'Other references',
+        entries: [
+          { name: 'Amateur 13 cm', freq: 2305, note: '2300–2310' },
+          { name: 'Globalstar', freq: 2492, note: '2483.5–2500 satellite downlink' },
+          { name: 'C-band FSS', freq: 3950, note: '3700–4200 satellite downlink' },
+        ],
+      },
+    ],
   },
 ];
-const CHANNELS = CHANNEL_PLANS.flatMap(({ group, channels }) =>
-  channels.map(({ ch, freq, note }) => ({
-    group,
-    freq,
-    label: `Channel ${ch} · ${freq} MHz${note ? ` · ${note}` : ''}`,
-  })),
-);
 let gainMode = 'HARDWARE';
 function preferredSampleRate(rates = radio.rxRates) {
   return rates.includes(80000000) ? 80000000 : Math.max(...rates);
@@ -470,15 +572,8 @@ function measBar(c) {
     item('Mode', spec ? 'SPEC on-chip' : 'burst IQ'),
   ].join('');
 }
-function syncChannelSelect() {
-  const select = $('channel'),
-    match = CHANNELS.find((c) => c.freq === tuneFrequency),
-    value = match ? String(match.freq) : '';
-  if (select.value !== value) select.value = value;
-}
 function labels(f) {
   tuningWarning();
-  syncChannelSelect();
   const c = f || config();
   drawAxis(c);
   measBar(c);
@@ -759,8 +854,6 @@ function updateGainAndBandwidthControls(usable) {
       !usable ||
       (+b.dataset.freq === 5500 && radio.family !== 'C5') ||
       !radio.validFrequency(+b.dataset.freq);
-  for (const o of $('channel').options)
-    if (o.value) o.disabled = !usable || !radio.validFrequency(Number(o.value));
   const gainDisabled = !usable || !radio.hasGain;
   $('gainAgc').disabled = gainDisabled || !radio.hasHardwareAgc;
   $('gainManual').disabled = gainDisabled;
@@ -1183,26 +1276,95 @@ $('frequency').onchange = () => {
   labels();
 };
 {
-  // Build the Wi-Fi / Zigbee channel options, grouped per plan.
-  const select = $('channel');
-  let optgroup = null;
-  for (const ch of CHANNELS) {
-    if (!optgroup || optgroup.label !== ch.group) {
-      optgroup = document.createElement('optgroup');
-      optgroup.label = ch.group;
-      select.appendChild(optgroup);
+  // Channels… dialog: one tab per protocol family, built from CHANNEL_TABS.
+  // Entries carry data-channel-freq (not data-freq) so the preset-button
+  // gating never touches them: the dialog stays a chip-independent reference.
+  const dialog = $('channelDialog'),
+    tablist = $('channelTabs'),
+    body = $('channelBody'),
+    tabButtons = [];
+  CHANNEL_TABS.forEach((tab, i) => {
+    const tabButton = document.createElement('button');
+    tabButton.type = 'button';
+    tabButton.id = `channelTab${i}`;
+    tabButton.setAttribute('role', 'tab');
+    tabButton.setAttribute('aria-controls', `channelPanel${i}`);
+    tabButton.setAttribute('aria-selected', String(i === 0));
+    tabButton.textContent = tab.label;
+    tablist.appendChild(tabButton);
+    tabButtons.push(tabButton);
+    const panel = document.createElement('div');
+    panel.id = `channelPanel${i}`;
+    panel.tabIndex = 0;
+    panel.hidden = i !== 0;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tabButton.id);
+    for (const group of tab.groups) {
+      const section = document.createElement('section');
+      section.className = 'channel-group';
+      const heading = document.createElement('h3');
+      heading.textContent = group.name;
+      const entries = document.createElement('div');
+      entries.className = 'channel-entries';
+      for (const entry of group.entries) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'channel-entry';
+        button.dataset.channelFreq = String(entry.freq);
+        const line = document.createElement('span');
+        line.textContent = `${entry.name} · ${entry.freq} MHz`;
+        button.appendChild(line);
+        if (entry.note) {
+          const note = document.createElement('small');
+          note.textContent = entry.note;
+          button.appendChild(note);
+        }
+        entries.appendChild(button);
+      }
+      section.append(heading, entries);
+      panel.appendChild(section);
     }
-    const option = document.createElement('option');
-    option.value = String(ch.freq);
-    option.textContent = ch.label;
-    optgroup.appendChild(option);
-  }
-  select.onchange = () => {
-    if (!select.value) return;
-    $('frequency').value = select.value;
-    tuneFrequency = Number(select.value);
-    labels();
+    body.appendChild(panel);
+  });
+  const selectChannelTab = (index) => {
+    tabButtons.forEach((b, j) => b.setAttribute('aria-selected', String(j === index)));
+    for (const panel of body.children) panel.hidden = panel.id !== `channelPanel${index}`;
   };
+  tablist.addEventListener('click', (e) => {
+    const index = tabButtons.indexOf(e.target.closest('button'));
+    if (index >= 0) selectChannelTab(index);
+  });
+  tablist.addEventListener('keydown', (e) => {
+    const index = tabButtons.indexOf(document.activeElement);
+    if (index < 0) return;
+    const next =
+      e.key === 'ArrowRight'
+        ? (index + 1) % tabButtons.length
+        : e.key === 'ArrowLeft'
+          ? (index - 1 + tabButtons.length) % tabButtons.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? tabButtons.length - 1
+              : null;
+    if (next === null) return;
+    e.preventDefault();
+    selectChannelTab(next);
+    tabButtons[next].focus();
+  });
+  body.addEventListener('click', (e) => {
+    const button = e.target.closest('.channel-entry');
+    if (!button) return;
+    $('frequency').value = button.dataset.channelFreq;
+    tuneFrequency = Number(button.dataset.channelFreq);
+    labels();
+    dialog.close();
+  });
+  $('channelsBtn').onclick = () => dialog.showModal();
+  $('channelDialogClose').onclick = () => dialog.close();
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close(); // click on the backdrop
+  });
 }
 $('frequency').onkeydown = (e) => {
   if (e.key === 'Enter') $('frequency').blur();

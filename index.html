@@ -72,12 +72,8 @@
         /></label>
         <div class="presets">
           <button data-freq="2442">2.442 GHz</button><button data-freq="5500">5.500 GHz</button>
+          <button id="channelsBtn" type="button">Channels…</button>
         </div>
-        <label
-          >Channel<select id="channel" title="Typical Wi-Fi and Zigbee channel centers">
-            <option value="">custom</option></select
-          ></label
-        >
         <label
           title="The receiver is zero-IF: the LO sits at 0 Hz with a DC/LO-leakage spike. Offset LO keeps the tuned frequency away from it."
           >0 Hz (zero-IF)<select id="dcMode">
@@ -322,5 +318,13 @@
         </footer>
       </section>
     </main>
+    <dialog id="channelDialog" aria-labelledby="channelDialogTitle">
+      <div class="channel-head">
+        <h2 id="channelDialogTitle">Channels</h2>
+        <button id="channelDialogClose" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="channelTabs" class="channel-tabs" role="tablist" aria-label="Protocol"></div>
+      <div id="channelBody" class="channel-body"></div>
+    </dialog>
   </body>
 </html>

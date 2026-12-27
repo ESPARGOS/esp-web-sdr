@@ -162,6 +162,7 @@ input[type='range'] {
 }
 .presets {
   margin-top: 8px;
+  flex-wrap: wrap;
 }
 .presets button {
   font-size: 14px;
@@ -897,4 +898,96 @@ input.offband {
 .banner-close:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 1px;
+}
+
+/* Channels… dialog */
+#channelDialog {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: #dee2e6;
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(80vh, 720px);
+}
+#channelDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#channelDialog::backdrop {
+  background: rgba(4, 9, 12, 0.65);
+}
+.channel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.channel-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+#channelDialogClose {
+  padding: 4px 10px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.channel-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.channel-tabs button {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: none;
+  color: var(--muted);
+  padding: 7px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.channel-tabs button:hover {
+  color: #dee2e6;
+}
+.channel-tabs button[aria-selected='true'] {
+  color: #dee2e6;
+  background: var(--panel);
+  border-color: var(--line);
+}
+.channel-body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+}
+.channel-group + .channel-group {
+  margin-top: 16px;
+}
+.channel-group h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.channel-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+}
+.channel-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 10px;
+  font-size: 14px;
+  text-align: left;
+}
+.channel-entry small {
+  color: var(--muted);
+  font-size: 12px;
 }
