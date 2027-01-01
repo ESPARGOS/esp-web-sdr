@@ -230,7 +230,9 @@ function firmwareUpdateStatus(installed, manifest) {
   if (installed?.status !== 'known')
     return { status: 'unknown', message: 'Firmware version could not be read.' };
   const latest = manifest?.schema_version === 1 ? manifest.variants?.[installed.profile] : null;
-  if (!latest || latest.target !== installed.profile || latest.application === 'soapysdr')
+  // A variant profile (esp32-uart921k) is updated from its own catalog entry.
+  const target = installed.profile?.split('-')[0];
+  if (!latest || latest.target !== target || latest.application === 'soapysdr')
     return { status: 'unknown', message: 'No matching firmware build was found in the update catalog.' };
   const precise = latest.build_timestamp !== undefined;
   const newer = firmwareDateValue(precise ? latest.build_timestamp : latest.build_date);
@@ -682,7 +684,7 @@ class BurstSerialRadio {
       const value = JSON.parse(line.slice(8)),
         profile = this.family === 'ESP32' ? 'esp32' : 'esp32' + this.family.toLowerCase();
       if (
-        value.profile !== profile ||
+        (value.profile !== profile && !String(value.profile).startsWith(profile + '-')) ||
         typeof value.revision !== 'string' ||
         !/^(?:[a-f0-9]{7,40}(?:-dirty)?|unknown)$/.test(value.revision) ||
         firmwareDateValue(value.build_timestamp) === null ||
