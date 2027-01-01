@@ -87,6 +87,10 @@ const RATE_CODES = [
   80000000, 40000000, 20000000, 10000000, 8000000, 4000000, 16000000, 32000000, 10666667, 6400000,
 ];
 
+// UART rates tried after the requested one, fastest first. 921600 is for
+// firmware built for the original CP2102, which cannot do 1 Mbaud.
+const UART_BAUD_RATES = [2000000, 1000000, 921600];
+
 // CAPPHASE settings: start a burst as soon as the command is read, or at a
 // chosen (µs) or random offset on the 1 ms grid of the board's clock.
 const CAPTURE_PHASE = /^(?:OFF|RANDOM|FIXED (?:0|[1-9]\d{0,2}))$/;
@@ -474,7 +478,7 @@ class BurstSerialRadio {
     // Only an initial connection resets the board. A baud switch must preserve
     // the running firmware and its volatile UART rate.
     const rates =
-      port.getInfo?.().usbVendorId === 0x303a ? [baudRate] : [...new Set([baudRate, 2000000, 1000000])];
+      port.getInfo?.().usbVendorId === 0x303a ? [baudRate] : [...new Set([baudRate, ...UART_BAUD_RATES])];
     let failure;
     for (const rate of rates) {
       try {
@@ -616,7 +620,23 @@ class BurstSerialRadio {
     if (!supported) return;
     await this.command('TRANSPORT?');
     const t = /^TRANSPORT (UART|USB) (\d+)$/.exec(await this.line());
-    if (!t || (t[1] === 'UART' ? Number(t[2]) !== this.baudRate : Number(t[2]) !== 0))
+    const rate = t && t[1] === 'UART' ? Number(t[2]) : 0;
+    if (t && t[1] === 'UART' && rate !== this.baudRate && UART_BAUD_RATES.includes(rate)) {
+      // An adapter can accept a rate it cannot produce: the original CP2102
+      // (max 921600) runs at ~921600 when asked for 1 Mbaud, so SYNC answers
+      // and the firmware reports its real rate. Reopen at that rate without
+      // resetting the board, then check the transport again.
+      const port = this.port;
+      await this.closePort();
+      await this.connectPort(port, rate, false);
+      await this.command('TRANSPORT?');
+      const again = /^TRANSPORT UART (\d+)$/.exec(await this.line());
+      if (!again || Number(again[1]) !== this.baudRate) throw Error('Invalid serial transport response');
+      this.transport = 'UART';
+      this.supportsBaudChange = true;
+      return;
+    }
+    if (!t || (t[1] === 'UART' ? rate !== this.baudRate : Number(t[2]) !== 0))
       throw Error('Invalid serial transport response');
     this.transport = t[1];
     this.supportsBaudChange = this.transport === 'UART';
