@@ -318,3 +318,31 @@ test('failed or busy device operations do not open the installer against an occu
   await busy.$('updateFirmware').onclick(busy.click());
   assert.equal(busy.events.includes('open blank'), false);
 });
+test('a variant profile such as esp32-uart921k is accepted and checked against its own catalog entry', async () => {
+  const { c, radio: r } = fixture();
+  r.family = 'ESP32';
+  const variant = { ...version, profile: 'esp32-uart921k' };
+  r.command = async () => {};
+  r.line = async () => 'VERSION ' + JSON.stringify(variant);
+  await r.negotiateVersion('CAPS VERSION');
+  assert.equal(r.firmwareVersion.status, 'known');
+  assert.equal(r.firmwareVersion.profile, 'esp32-uart921k');
+  const catalog = {
+    schema_version: 1,
+    variants: {
+      esp32: { target: 'esp32', build_date: '2026-12-01', build_timestamp: '2026-12-01T12:00:00Z' },
+      'esp32-uart921k': {
+        target: 'esp32',
+        build_date: '2026-10-06',
+        build_timestamp: '2026-10-06T12:00:00Z',
+      },
+    },
+  };
+  // The newer default esp32 build (2 Mbaud) must not be offered as its update.
+  assert.equal(c.firmwareUpdateStatus(r.firmwareVersion, catalog).status, 'current');
+  catalog.variants['esp32-uart921k'].build_timestamp = '2026-12-02T12:00:00Z';
+  assert.equal(c.firmwareUpdateStatus(r.firmwareVersion, catalog).status, 'outdated');
+  r.line = async () => 'VERSION ' + JSON.stringify({ ...version, profile: 'esp32c6-uart921k' });
+  await r.negotiateVersion('CAPS VERSION');
+  assert.equal(r.firmwareVersion.status, 'unknown');
+});
